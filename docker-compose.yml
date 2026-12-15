@@ -1,5 +1,5 @@
 # Core:      docker compose up -d
-# Optional:  docker compose --profile adblock --profile smarthome --profile torrent --profile games up -d
+# Optional:  docker compose --profile adblock --profile smarthome --profile torrent --profile games --profile quiz up -d
 # Immich and Nextcloud are added in Phase 7 (they need their own databases).
 
 services:
@@ -142,4 +142,22 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
+
+  # Live team quiz, built from the quiz-app repo cloned next to this one (~/quiz-app). See docs/quiz-instruction.md
+  quiz:
+    build: ../quiz-app
+    image: quiz-app:local
+    container_name: quiz
+    profiles: ["quiz"]
+    user: "${PUID}:${PGID}"
+    environment:
+      - TZ=${TZ}
+      - PUBLIC_URL=${QUIZ_PUBLIC_URL:-}
+    ports:
+      - "8083:8083" # players; the only port ever exposed with Tailscale Funnel
+      - "8084:8084" # host controls; LAN and Tailscale only, never funnel this
+    volumes:
+      - ${DATA_PATH}/quizzes:/quizzes:ro
+      - ${CONFIG_PATH}/quiz:/data # game state and archived results
     restart: unless-stopped

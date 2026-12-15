@@ -28,7 +28,8 @@ Data layout:
 ├── media/{movies,tv,music}
 ├── photos/
 ├── nextcloud/
-└── games/
+├── games/
+└── quizzes/
 ```
 
 ## Software
@@ -54,6 +55,7 @@ Data layout:
 | RomM | Retro games played in the browser |
 | Home Assistant | Smart home (Zigbee USB adapter, IKEA bulbs and remotes to start) |
 | Gluetun + qBittorrent | Torrenting only through Proton VPN, with kill switch and port forwarding (`torrent` profile) |
+| Quiz | Live team quiz for phones, public only on quiz nights via Tailscale Funnel (`quiz` profile, see [quiz-instruction.md](quiz-instruction.md)) |
 
 ## Privacy and network security
 

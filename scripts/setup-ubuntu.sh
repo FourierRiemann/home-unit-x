@@ -43,8 +43,8 @@ fi
 
 log "Checking data drive at $DATA_PATH"
 if mountpoint -q "$DATA_PATH"; then
-  sudo mkdir -p "$DATA_PATH"/media/{movies,tv,music} "$DATA_PATH"/{photos,nextcloud,games,downloads}
-  sudo chown "$USER:$USER" "$DATA_PATH" "$DATA_PATH"/{media,photos,nextcloud,games,downloads} "$DATA_PATH"/media/*
+  sudo mkdir -p "$DATA_PATH"/media/{movies,tv,music} "$DATA_PATH"/{photos,nextcloud,games,downloads,quizzes}
+  sudo chown "$USER:$USER" "$DATA_PATH" "$DATA_PATH"/{media,photos,nextcloud,games,downloads,quizzes} "$DATA_PATH"/media/*
 else
   # Avoid filling the internal SSD with files meant for the external drive
   warn "$DATA_PATH is not mounted. Skipping data folders; mount the drive (Phase 4) and re-run."
@@ -53,9 +53,9 @@ fi
 log "Creating config folder $CONFIG_PATH"
 sudo mkdir -p "$CONFIG_PATH"
 # Docker would otherwise create missing bind-mount folders as root, which Jellyfin can't write to
-sudo mkdir -p "$CONFIG_PATH"/jellyfin/{config,cache} "$CONFIG_PATH"/romm/{resources,assets,config,redis}
+sudo mkdir -p "$CONFIG_PATH"/jellyfin/{config,cache} "$CONFIG_PATH"/romm/{resources,assets,config,redis} "$CONFIG_PATH"/quiz
 sudo chown "$USER:$USER" "$CONFIG_PATH" "$(dirname "$CONFIG_PATH")"
-sudo chown -R "$USER:$USER" "$CONFIG_PATH"/jellyfin "$CONFIG_PATH"/romm/{resources,assets,config,redis}
+sudo chown -R "$USER:$USER" "$CONFIG_PATH"/jellyfin "$CONFIG_PATH"/romm/{resources,assets,config,redis} "$CONFIG_PATH"/quiz
 
 log "Configuring Samba share [$SMB_SHARE]"
 if ! grep -q "^\[$SMB_SHARE\]" /etc/samba/smb.conf; then

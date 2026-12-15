@@ -104,6 +104,9 @@ Replace `<user>` with your username. Commands starting with `sudo` run as admin 
 | `sudo tailscale up` | Connect the server to your Tailscale network |
 | `tailscale status` | Devices in your network and their IPs |
 | `tailscale ip -4` | The server's Tailscale IP |
+| `sudo tailscale funnel 8083` | Make the quiz player page public until `Ctrl+C` ([quiz-instruction.md](quiz-instruction.md)) |
+| `tailscale funnel status` | What's public right now (should be empty outside quiz nights) |
+| `sudo tailscale funnel reset` | Turn off everything Funnel shares |
 
 ## Power
 

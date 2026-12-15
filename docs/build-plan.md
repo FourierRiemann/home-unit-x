@@ -102,6 +102,13 @@ Note: `.local` names only work after the setup script installs `avahi-daemon`; u
   - [x] Play in **Chrome** ("Error loading EmulatorJS runtime" in Safari)
   - [ ] Optional: ScreenScraper / RetroAchievements / SteamGridDB keys for better covers
 - [ ] Home Assistant, plus a Zigbee USB adapter on an extension cable
+- [ ] Quiz (`quiz` profile, player page 8083, host page 8084). Full guide: [quiz-instruction.md](quiz-instruction.md)
+  - [ ] `cd ~ && git clone <quiz-app-repo-url> quiz-app`
+  - [ ] Create folders: `mkdir -p /mnt/data/quizzes && sudo mkdir -p /opt/home-unit-x/config/quiz && sudo chown $USER:$USER /opt/home-unit-x/config/quiz`
+  - [ ] Copy the example: `cp -r ~/quiz-app/examples/example-quiz /mnt/data/quizzes/`
+  - [ ] Tailscale admin console: enable MagicDNS + HTTPS Certificates; run `sudo tailscale funnel 8083` once and approve the Funnel link it prints
+  - [ ] Add `QUIZ_PUBLIC_URL=https://home-unit-x.<tailnet>.ts.net` to `.env`
+  - [ ] `docker compose --profile quiz up -d --build`, then play the example quiz with the phone on mobile data (Funnel on)
 
 **Done when:** each app works locally and via Tailscale, and its data is under `/mnt/data` or the config path.
 

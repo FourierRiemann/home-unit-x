@@ -48,7 +48,7 @@ flowchart LR
 
 - **Normal traffic** (Jellyfin, Samba, SSH) uses the home internet connection.
 - **qBittorrent traffic** only goes through Proton VPN. If the VPN is down, qBittorrent has no internet.
-- **Nothing is open to the internet.** Remote access only works through Tailscale.
+- **Nothing is open to the internet.** Remote access only works through Tailscale. The one exception is the quiz player page, and only while you run Tailscale Funnel on a quiz night (see [quiz-instruction.md](quiz-instruction.md)).
 
 ## Addresses
 
@@ -58,6 +58,8 @@ flowchart LR
 | Jellyfin | `http://home-unit-x.local:8096` | `http://home-unit-x:8096` |
 | qBittorrent | `http://home-unit-x.local:8081` | `http://home-unit-x:8081` |
 | RomM (retro games, use Chrome) | `http://home-unit-x.local:8082` | `http://home-unit-x:8082` |
+| Quiz host page | `http://home-unit-x.local:8084` | `http://home-unit-x:8084` |
+| Quiz player page | `http://home-unit-x.local:8083` | `https://home-unit-x.<tailnet>.ts.net` (only while Funnel runs) |
 | Files (Finder, ⌘K) | `smb://home-unit-x.local/data` | `smb://home-unit-x/data` |
 | Tailscale admin | login.tailscale.com/admin/machines | same |
 | Router admin | `http://<router-ip>` (see sticker / System Settings → Wi-Fi → Details → TCP/IP) | – |
@@ -74,6 +76,9 @@ If `.local` doesn't work, use the server's IP address. Always type `http://`; if
 | `/mnt/data/media/{movies,tv,music}` | Jellyfin libraries (`/media/...` inside Jellyfin) |
 | `/mnt/data/downloads` | qBittorrent downloads (`/downloads` inside qBittorrent) |
 | `/mnt/data/photos`, `nextcloud`, `games` | Reserved for later apps |
+| `/mnt/data/quizzes` | Quiz folders (`quiz.yaml` + images) |
+| `/opt/home-unit-x/config/quiz/results` | Archived quiz results (`.json` + `.csv`) |
+| `~/quiz-app` | The quiz app's code, built by the `quiz` service |
 
 Keep these in your password manager: server password, Samba password, Jellyfin admin, qBittorrent login, and the Proton WireGuard key.
 
