@@ -104,8 +104,8 @@ Note: `.local` names only work after the setup script installs `avahi-daemon`; u
 - [ ] Home Assistant, plus a Zigbee USB adapter on an extension cable
 - [ ] Quiz (`quiz` profile, player page 8083, host page 8084). Full guide: [quiz-instruction.md](quiz-instruction.md)
   - [ ] `cd ~ && git clone <quiz-app-repo-url> quiz-app`
-  - [ ] Create folders: `mkdir -p /mnt/data/quizzes && sudo mkdir -p /opt/home-unit-x/config/quiz && sudo chown $USER:$USER /opt/home-unit-x/config/quiz`
-  - [ ] Copy the example: `cp -r ~/quiz-app/examples/example-quiz /mnt/data/quizzes/`
+  - [ ] Create the state folder: `sudo mkdir -p /opt/home-unit-x/config/quiz && sudo chown $USER:$USER /opt/home-unit-x/config/quiz`
+  - [ ] Quizzes live in `~/quiz-app/quizzes/` (push from the Mac, `git pull` here, then Refresh list on the host page)
   - [ ] Tailscale admin console: enable MagicDNS + HTTPS Certificates; run `sudo tailscale funnel 8083` once and approve the Funnel link it prints
   - [ ] Add `QUIZ_PUBLIC_URL=https://home-unit-x.<tailnet>.ts.net` to `.env`
   - [ ] `docker compose --profile quiz up -d --build`, then play the example quiz with the phone on mobile data (Funnel on)

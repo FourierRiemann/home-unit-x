@@ -28,8 +28,7 @@ Data layout:
 ├── media/{movies,tv,music}
 ├── photos/
 ├── nextcloud/
-├── games/
-└── quizzes/
+└── games/
 ```
 
 ## Software

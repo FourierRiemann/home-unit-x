@@ -34,7 +34,7 @@ flowchart LR
             H["Host app :8084"]
             State[("/data<br/>state.json · results/")]
         end
-        Quizzes[("/mnt/data/quizzes<br/>read-only")]
+        Quizzes[("~/quiz-app/quizzes<br/>read-only")]
     end
 
     Mac["Your laptop<br/>(home Wi-Fi or Tailscale)"]
@@ -50,11 +50,13 @@ flowchart LR
 |---|---|---|
 | **Player app** | 8083 | Everyone with the link, while Funnel is on. On the home Wi-Fi also `http://home-unit-x.local:8083` |
 | **Host app** | 8084 | Only you: home network or Tailscale. **Never funnel this port** |
-| **Quiz files** | – | `/mnt/data/quizzes/<quiz-name>/quiz.yaml` + images, added from Finder over Samba |
+| **Quiz files** | – | `~/quiz-app/quizzes/<quiz-name>/quiz.yaml` + images, in the quiz-app repo (updated with `git pull`) |
 | **Game state** | – | `/opt/home-unit-x/config/quiz/state.json`, saved continuously; survives restarts |
 | **Results archive** | – | `/opt/home-unit-x/config/quiz/results/`, one `.json` + `.csv` per closed quiz |
 
-**Answers stay secret.** Players' phones only ever receive the current question without its answer. The quiz files are not reachable from the player app, and images get anonymous URLs (`/img/<id>/3/q`), so file names can't give answers away. An image is only available to players once its question has been shown.
+**Answers stay secret from the phones.** Players' phones only ever receive the current question without its answer. The quiz files are not reachable from the player app, and images get anonymous URLs (`/img/<id>/3/q`), so file names can't give answers away. An image is only available to players once its question has been shown.
+
+**But the repo is public.** Quizzes are committed to the quiz-app repo, which is public on GitHub, so anyone who finds the repo can read the answers (and see the images). That's an accepted trade-off for convenience. If it ever matters, make the repo private (the server then needs a deploy key to `git pull`).
 
 **The host page needs no password** because it's on a port that only you can reach. Funnel only forwards port 8083.
 
@@ -64,19 +66,15 @@ flowchart LR
 
 On the server (`ssh home-unit-x`):
 
-1. **Get the code** next to this repo:
+1. **Get the code** next to this repo. The quizzes come with it, in `~/quiz-app/quizzes/`:
    ```bash
    cd ~ && git clone <quiz-app-repo-url> quiz-app
    ```
-2. **Create the folders** (or re-run `scripts/setup-ubuntu.sh`, which now creates them):
+2. **Create the state folder** (or re-run `scripts/setup-ubuntu.sh`, which creates it):
    ```bash
-   mkdir -p /mnt/data/quizzes
    sudo mkdir -p /opt/home-unit-x/config/quiz && sudo chown $USER:$USER /opt/home-unit-x/config/quiz
    ```
-3. **Copy the example quiz** to have something to test with:
-   ```bash
-   cp -r ~/quiz-app/examples/example-quiz /mnt/data/quizzes/
-   ```
+3. **Optional, to have something to test with:** copy `examples/example-quiz` into `quizzes/` on the Mac, then commit and push it.
 4. **Enable Funnel once** in the Tailscale admin console (login.tailscale.com):
    - **DNS** → make sure **MagicDNS** and **HTTPS Certificates** are enabled.
    - The first time you run `sudo tailscale funnel 8083`, the CLI prints a link to grant the server the Funnel permission (it adds a `funnel` node attribute to your tailnet policy). Open it and approve.
@@ -100,7 +98,7 @@ The container can keep running all the time. It uses about 50 MB of RAM and noth
 
 **Before (5 minutes):**
 
-1. Put the quiz folder in `/mnt/data/quizzes/` (see [Creating a quiz](#creating-a-quiz)).
+1. Get the latest quizzes: `cd ~/quiz-app && git pull` (see [Creating a quiz](#creating-a-quiz)).
 2. Make sure the container runs: `docker compose --profile quiz up -d`.
 3. Turn on Funnel in an SSH window and leave it open:
    ```bash
@@ -124,7 +122,7 @@ The container can keep running all the time. It uses about 50 MB of RAM and noth
 
 | Step | What you do | What players see |
 |---|---|---|
-| **1. Choose** | The start page lists every quiz in `/mnt/data/quizzes`. Broken quizzes show what's wrong. **Open** one | "No quiz right now" until you open one |
+| **1. Choose** | The start page lists every quiz in `quiz-app/quizzes`. Broken quizzes show what's wrong. **Open** one | "No quiz right now" until you open one |
 | **2. Lobby** | Show the QR code/link. Teams appear in the list as they join. ✕ removes a team | Enter a team name → "You're in! Waiting for the quiz to start…" |
 | **3. Start** | **Start quiz**: every team in the lobby is included | Question 1 appears |
 | **4. Questions** | **Next →** / **← Previous**, the dropdown, or the arrow keys. The panel shows who has answered (`answered`, or `1/2` parts). The correct answer is shown on your screen | The current question. Answers save automatically |
@@ -152,7 +150,7 @@ The container can keep running all the time. It uses about 50 MB of RAM and noth
 ### Folder layout
 
 ```
-/mnt/data/quizzes/
+quiz-app/quizzes/
 └── christmas-2026/          ← folder name = quiz id (letters, numbers, - _ . and spaces)
     ├── quiz.yaml            ← or quiz.yml / quiz.json
     └── images/              ← any name and sub-folders work
@@ -160,7 +158,13 @@ The container can keep running all the time. It uses about 50 MB of RAM and noth
         └── santa.png
 ```
 
-From the Mac: Finder → **⌘K** → `smb://home-unit-x.local/data` → `quizzes`. Create the folder, write `quiz.yaml` in any text editor (VS Code is best), then press **Refresh list** on the host page.
+**Workflow:**
+
+1. On the Mac, create the folder in `quiz-app/quizzes/` and write `quiz.yaml` (VS Code is best).
+2. Optional: try it locally with `npm run dev` in quiz-app (host page `http://localhost:8084`).
+3. Commit and push: `git add quizzes && git commit -m "quiz: christmas-2026" && git push`.
+4. On the server: `cd ~/quiz-app && git pull`.
+5. Press **Refresh list** on the host page. New or changed quizzes need no rebuild or restart, because the folder is mounted straight into the container.
 
 The quiz is read when you press **Open**, so changing the file during a game has no effect on that game.
 
@@ -409,7 +413,7 @@ Don't update in the middle of a quiz. If you have to, the game continues after t
 | Problem | Check / fix |
 |---|---|
 | Host page doesn't load | `docker compose --profile quiz ps`; `docker compose logs -f quiz`. Away from home: is Tailscale on on the Mac? |
-| My quiz isn't listed | Is it at `/mnt/data/quizzes/<name>/quiz.yaml`? Press **Refresh list**. Folder names starting with `.` are ignored |
+| My quiz isn't listed | Did you push on the Mac and `git pull` in `~/quiz-app` on the server? Is it at `quizzes/<name>/quiz.yaml`? Press **Refresh list**. Folder names starting with `.` are ignored |
 | Quiz listed with red text | Fix the listed problems in the file, then **Refresh list** |
 | Players get "can't connect" with the link | Is `sudo tailscale funnel 8083` running? `tailscale funnel status`. Test on mobile data, not Wi-Fi |
 | Funnel says it's not enabled | Approve the link the CLI prints, and check MagicDNS + HTTPS Certificates in the admin console |
@@ -432,7 +436,7 @@ npm run dev    # players http://localhost:8083, host http://localhost:8084, uses
 npm test       # unit + end-to-end tests
 ```
 
-`npm run dev` uses `examples/` as the quizzes folder and `.data/` for state, and restarts on code changes. Settings for the container (all have defaults):
+`npm run dev` uses `quizzes/` as the quizzes folder and `.data/` for state, and restarts on code changes. Settings for the container (all have defaults):
 
 | Variable | Default | Meaning |
 |---|---|---|

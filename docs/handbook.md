@@ -76,7 +76,7 @@ If `.local` doesn't work, use the server's IP address. Always type `http://`; if
 | `/mnt/data/media/{movies,tv,music}` | Jellyfin libraries (`/media/...` inside Jellyfin) |
 | `/mnt/data/downloads` | qBittorrent downloads (`/downloads` inside qBittorrent) |
 | `/mnt/data/photos`, `nextcloud`, `games` | Reserved for later apps |
-| `/mnt/data/quizzes` | Quiz folders (`quiz.yaml` + images) |
+| `~/quiz-app/quizzes` | Quiz folders (`quiz.yaml` + images), updated with `git pull` |
 | `/opt/home-unit-x/config/quiz/results` | Archived quiz results (`.json` + `.csv`) |
 | `~/quiz-app` | The quiz app's code, built by the `quiz` service |
 

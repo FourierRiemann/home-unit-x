@@ -158,6 +158,6 @@ services:
       - "8083:8083" # players; the only port ever exposed with Tailscale Funnel
       - "8084:8084" # host controls; LAN and Tailscale only, never funnel this
     volumes:
-      - ${DATA_PATH}/quizzes:/quizzes:ro
+      - ../quiz-app/quizzes:/quizzes:ro # quiz files from the quiz-app repo: git pull, then Refresh list (no rebuild)
       - ${CONFIG_PATH}/quiz:/data # game state and archived results
     restart: unless-stopped
