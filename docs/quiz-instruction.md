@@ -191,6 +191,39 @@ The quiz is read when you press **Open**, so changing the file during a game has
       type: text                      # no answer → you correct it with Pass/Fail
 ```
 
+### Questions you read out loud (bonus questions)
+
+`hostNote` is text that **only you see** on the host page, in a yellow "Only for you" box. Players only see `text` and the answer field. Use it for questions you read out loud, so the phones just say "Bonus":
+
+```yaml
+- title: "Del 2 – Låt 1"
+  parts:
+    - { text: Artist, answer: George Michael }
+    - { text: Låt, answer: Freedom }
+    - text: Bonus                     # what players see
+      hostNote: Vilken jullåt är artisten även känd för?   # only on the host page
+      answer: Last Christmas
+```
+
+With several bonus fields, give each a short label players can tell apart, e.g. `text: "Bonus 2: Vilket djur?"`. `hostNote` also works on a short-form question and on a whole question in the long form. It's handy for notes to yourself too, e.g. "accept the artists in any order".
+
+### Themes
+
+Set `theme` at the top of the file to change the look of both the player and host pages while the quiz is open:
+
+```yaml
+title: Nyårs Quiz
+theme: new-year
+```
+
+| Theme | Look |
+|---|---|
+| `new-year` | Midnight blue, champagne gold and slow fireworks in the background (no animation if the phone has "reduce motion" on) |
+
+Without `theme` the default light look is used. A misspelled theme is reported on the host page, with the list of available ones.
+
+**Adding a theme**: create `quiz-app/public/shared/themes/<name>.css` with rules starting with `[data-theme='<name>']`. Overriding the colour variables (`--bg`, `--card`, `--text`, `--accent`, …) on `:root[data-theme='<name>']` gets you most of the way; see `new-year.css`. Then rebuild the container ([Updating the app](#updating-the-app)).
+
 ### Complete example
 
 ```yaml
@@ -235,6 +268,7 @@ The example quiz in `quiz-app/examples/example-quiz/` shows every type with imag
 |---|---|---|
 | `title` | no | Quiz name. Defaults to the folder name |
 | `description` | no | Short note on the host's quiz list |
+| `theme` | no | Look of the pages, e.g. `new-year` (see [Themes](#themes)) |
 | `questions` | **yes** | List of questions, in order |
 
 **Question**
@@ -243,6 +277,7 @@ The example quiz in `quiz-app/examples/example-quiz/` shows every type with imag
 |---|---|---|
 | `title` | no | Heading, e.g. "Music". Defaults to "Question 3" |
 | `text` | no | The question text (short form) or an intro for all parts (long form) |
+| `hostNote` | no | Text only you see on the host page, e.g. a question to read out loud |
 | `image` | no | Path relative to the quiz folder, e.g. `images/q1.jpg` |
 | `parts` | no | List of parts (long form). Leave it out to use the short form, where `type`, `options`, `answer` and `points` go directly on the question |
 
@@ -251,7 +286,8 @@ The example quiz in `quiz-app/examples/example-quiz/` shows every type with imag
 | Field | Required | Description |
 |---|---|---|
 | `type` | no | `choice` (buttons) or `text` (writing field). Default `text` |
-| `text` | no | The sub-question |
+| `text` | no | The sub-question, shown to players (e.g. `Bonus`) |
+| `hostNote` | no | Text only you see, e.g. the full bonus question you read out loud |
 | `image` | no | An image for just this part |
 | `options` | for `choice` | At least 2 unique alternatives. Numbers are fine |
 | `answer` | no | `choice`: must match one of the options exactly. `text`: one answer or a list of accepted answers |
@@ -269,7 +305,7 @@ The example quiz in `quiz-app/examples/example-quiz/` shows every type with imag
 | `text` without `answer` | anything | **check** |
 | any `text` | empty | ✗ automatically |
 
-\* Ignoring upper/lower case, spaces at the start/end and double spaces. "  abba " matches "ABBA"; "Göteborg" does **not** match "Goteborg", so list both if you want to accept both.
+\* Ignoring upper/lower case, punctuation, apostrophes and extra spaces. "  abba! " matches "ABBA", "Dont stop me now" matches "Don’t Stop Me Now", and "2010 - 2013" matches "2010–2013". Letters are compared as they are, so "Göteborg" does **not** match "Goteborg": list both if you want to accept both.
 
 You can override any result with **Pass** / **Fail**, including automatic ones.
 
